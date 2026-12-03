@@ -1,9 +1,9 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "node scripts/serve.mjs",
-      "startServerReadyPattern": "FarCare on",
-      "url": ["http://localhost:3000/index.html", "http://localhost:3000/settings.html"],
+      "startServerCommand": "npm run build && npx vite preview --port 3000 --strictPort",
+      "startServerReadyPattern": "localhost:3000",
+      "url": ["http://localhost:3000/", "http://localhost:3000/settings"],
       "numberOfRuns": 1
     },
     "assert": {

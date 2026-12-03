@@ -11,11 +11,12 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
+    { name: 'mobile-safari', use: { ...devices['iPhone 14'] } },
   ],
   webServer: {
-    command: 'node scripts/serve.mjs',
-    env: { PORT: '4173' },
-    url: 'http://localhost:4173/index.html',
+    command: 'npm run build && npm run preview',
+    url: 'http://localhost:4173/',
+    timeout: 120_000,
     reuseExistingServer: !process.env.CI,
   },
 });

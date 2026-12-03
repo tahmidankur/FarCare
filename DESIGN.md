@@ -2,7 +2,7 @@
 
 FarCare looks like the printed calendar that hangs in a family kitchen: a white sheet and inked lines, under a night-indigo masthead. Today is marked with a warm marigold lamp. Every check-in circles its date, the way someone would with a pen.
 
-All styles live in `style.css`. Pages have no inline `<style>` blocks.
+All styles live in `src/styles.css`. Pages have no inline `<style>` blocks.
 
 ## Logo
 
@@ -60,7 +60,7 @@ Nunito (self-hosted variable font, weights 200–1000).
 
 ## Signature details
 
-- **Marker ring.** When you check in, a hand-drawn amber ring is drawn around today's date on the Today tile (`markerRing()` in `storage.js`). The drawing animation respects reduced motion.
+- **Marker ring.** When you check in, a hand-drawn amber ring is drawn around today's date on the Today tile (`markerRing()` in `src/ui.ts`). The drawing animation respects reduced motion.
 - **Day marks** in the month grid (`monthGridHtml()`):
   - solid ring: sent;
   - dashed ring: waiting for you to confirm it sent;
@@ -73,10 +73,10 @@ Nunito (self-hosted variable font, weights 200–1000).
 
 | Tab | Page | Main block |
 |---|---|---|
-| Today | `index.html` | Date tile and the marigold "I'm okay" button |
-| People | `contacts.html` | Contact cards with a Check In button |
-| Calendar | `history.html` | Stats, month grid with Earlier / Later, then the list by day |
-| Settings | `settings.html` | Ruled groups; the reset row is styled as danger |
+| Today | `/` (`src/views/today.ts`) | Date tile and the marigold "I'm okay" button |
+| People | `/people` (`src/views/people.ts`) | Contact cards with a Check In button |
+| Calendar | `/calendar` (`src/views/calendar.ts`) | Stats, month grid with Earlier / Later, then the list by day |
+| Settings | `/settings` (`src/views/settings.ts`) | Ruled groups; the reset row is styled as danger |
 
 Each screen has one dominant block. Secondary actions are outlined or soft.
 
