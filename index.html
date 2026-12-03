@@ -6,8 +6,9 @@
   <title>FarCare — Today</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <meta name="theme-color" content="#0B5D3B">
+  <link rel="icon" href="icons/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#1F2A5C">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FarCare">
@@ -16,12 +17,37 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- Opening splash: shown once per app session, then fades. -->
+<div id="splash" class="splash" aria-hidden="true">
+  <svg class="splash-mark" viewBox="0 0 256 256" width="112" height="112">
+    <g transform="translate(-12 -4)">
+      <path class="sp-f" fill="#FFFFFF" d="M60 222V58a20 20 0 0 1 20-20h120a20 20 0 0 1 0 40H100v40h68a20 20 0 0 1 0 40h-68v64a20 20 0 0 1-40 0Z"/>
+      <circle class="sp-dot" fill="#F2A33A" cx="186" cy="202" r="24"/>
+    </g>
+  </svg>
+  <div class="splash-name">FarCare</div>
+  <div class="splash-tag">Tell home you’re okay</div>
+</div>
+<script>
+(function () {
+  var s = document.getElementById('splash');
+  try {
+    if (sessionStorage.getItem('fc-splash')) { s.remove(); return; }
+    sessionStorage.setItem('fc-splash', '1');
+  } catch (e) { /* private mode: just show it */ }
+  var quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(function () {
+    s.classList.add('out');
+    setTimeout(function () { s.remove(); }, 400);
+  }, quick ? 500 : 1300);
+})();
+</script>
 <div class="app">
 
   <!-- ===== MASTHEAD ===== -->
   <header class="page-header">
     <div class="title-block">
-      <h1>FarCare</h1>
+      <h1 class="brand-title"><svg class="brand-mark" viewBox="0 0 256 256" width="30" height="30" aria-hidden="true"><g transform="translate(-12 -4)"><path fill="#FFFFFF" d="M60 222V58a20 20 0 0 1 20-20h120a20 20 0 0 1 0 40H100v40h68a20 20 0 0 1 0 40h-68v64a20 20 0 0 1-40 0Z"/><circle fill="#F2A33A" cx="186" cy="202" r="24"/></g></svg>FarCare</h1>
       <div class="subtitle" id="hdr-date">Hello</div>
     </div>
     <div id="streak-area"></div>

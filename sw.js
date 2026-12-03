@@ -3,7 +3,7 @@
    ========================================================= */
 
 // Bump this whenever CORE_ASSETS or their contents change
-const CACHE_NAME = 'farcare-v4';
+const CACHE_NAME = 'farcare-v5';
 
 // How long to wait for the network before using the cached page
 const NETWORK_TIMEOUT_MS = 3000;
@@ -29,6 +29,8 @@ self.addEventListener('install', (e) => {
       await cache.addAll(CORE_ASSETS);
       // Cache PNG icons if they exist (non-fatal if missing)
       const optional = [
+        './icons/favicon.ico',
+        './icons/apple-touch-icon.png',
         './icons/icon-192.png',
         './icons/icon-512.png',
         './icons/icon-maskable-192.png',

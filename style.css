@@ -1,7 +1,7 @@
 /* =========================================================
    FarCare — the family wall calendar
-   White calendar sheet, ink rules, a green masthead and red
-   marker for today. Each check-in circles the date.
+   White calendar sheet, ink rules, a night-indigo masthead and
+   a marigold lamp for today. Each check-in circles the date.
    ========================================================= */
 
 /* Self-hosted Nunito (variable weight, Latin subset). No request to Google. */
@@ -24,13 +24,19 @@
   --rule:       #141414;
   --rule-soft:  #DCDAD4;
 
-  /* Masthead green and marker red */
-  --green:      #0B5D3B;
-  --green-dk:   #07432A;
-  --green-lt:   #E2EFE8;
-  --red:        #D8232A;
-  --red-dk:     #B01A20;
-  --red-lt:     #FCE9E9;
+  /* Night indigo and lamp marigold (from the logo).
+     Marigold is a fill only: it is too light for text on white,
+     so lines and text in the accent use the deeper amber. */
+  --green:      #1F2A5C;   /* indigo: masthead, primary (name kept for older rules) */
+  --green-dk:   #141C40;
+  --green-lt:   #E7E9F3;
+  --lamp:       #F2A33A;   /* marigold fill; pair with indigo text */
+  --lamp-dk:    #E08E1E;
+  --red:        #C26A00;   /* amber marker: rings, today, large numerals (3.6:1) */
+  --red-dk:     #8F5100;   /* amber text on white (6.3:1) */
+  --red-lt:     #FDF1DF;
+  --danger:     #C62828;   /* delete and reset only */
+  --danger-lt:  #FCEAEA;
 
   /* Fixed contact colours (each contact keeps one everywhere) */
   --c1: #1F4E9C;   /* blue   */
@@ -64,7 +70,7 @@ body {
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
-::selection { background: var(--red); color: #fff; }
+::selection { background: var(--lamp); color: var(--green); }
 input, textarea { caret-color: var(--red); }
 
 /* Desktop: the sheet hangs on a green wall */
@@ -164,11 +170,11 @@ p  { line-height:1.55; }
 .nav-item:hover { color: var(--ink); }
 .nav-item .nav-icon { display:flex; height:24px; align-items:center; }
 .nav-item .nav-label { font-size: 12px; font-weight: 800; }
-.nav-item.active { color: var(--red); }
+.nav-item.active { color: var(--green); }
 .nav-item.active::before {
   content: '';
   position: absolute; top: -2px; left: 22%; right: 22%;
-  height: 4px; background: var(--red);
+  height: 4px; background: var(--lamp);
 }
 
 /* ====================================================
@@ -191,8 +197,8 @@ p  { line-height:1.55; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 /* The one action that matters: red marker */
-.btn-safe, .btn-primary-action { background: var(--red); color:#fff; }
-.btn-safe:hover { background: var(--red-dk); }
+.btn-safe, .btn-primary-action { background: var(--lamp); color: var(--green); }
+.btn-safe:hover { background: var(--lamp-dk); }
 
 .btn-primary { background: var(--ink); color:#fff; }
 .btn-primary:hover { background: #000; }
@@ -203,8 +209,8 @@ p  { line-height:1.55; }
 .btn-soft { background: var(--paper-2); color: var(--ink); }
 .btn-soft:hover { background: var(--rule-soft); }
 
-.btn-danger { background: var(--paper); color: var(--red-dk); border-color: var(--red); }
-.btn-danger:hover { background: var(--red-lt); }
+.btn-danger { background: var(--paper); color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: var(--danger-lt); }
 
 .btn-sm { min-height: 40px; padding: 8px 12px; font-size: 14px; border-radius: 6px; }
 .btn-full { width: 100%; }
@@ -219,7 +225,7 @@ p  { line-height:1.55; }
   transition: background var(--transition), color var(--transition);
 }
 .btn-icon:hover { background: var(--rule-soft); }
-.btn-icon.danger:hover, .btn-soft.btn-icon:hover { background: var(--red-lt); color: var(--red-dk); }
+.btn-icon.danger:hover, .btn-soft.btn-icon:hover { background: var(--danger-lt); color: var(--danger); }
 
 .link-btn {
   background: none; border: none; padding: 0; cursor: pointer;
@@ -373,7 +379,8 @@ p  { line-height:1.55; }
   border: 2px solid var(--ink); color: var(--ink);
 }
 .big-icon--safe   { border-color: var(--green); color: var(--green); }
-.big-icon--danger, .big-icon--warn { border-color: var(--red); color: var(--red); }
+.big-icon--danger { border-color: var(--danger); color: var(--danger); }
+.big-icon--warn { border-color: var(--red); color: var(--red); }
 
 /* ====================================================
    ONBOARDING
@@ -383,7 +390,7 @@ p  { line-height:1.55; }
 @keyframes stepIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
 .step-dots { display: flex; gap: 6px; margin-bottom: 18px; }
 .step-dot { flex: 1; height: 4px; background: var(--rule-soft); transition: background .25s ease; }
-.step-dot.active { background: var(--red); }
+.step-dot.active { background: var(--lamp); }
 .ob-restore {
   display: block; margin: 16px auto 0;
   background: none; border: none; cursor: pointer;
@@ -480,8 +487,8 @@ p  { line-height:1.55; }
 .about-row:last-child { border-bottom: none; }
 .about-label { font-size: 15px; font-weight: 700; color: var(--ink-2); flex: 1; }
 .about-value { font-size: 15px; color: var(--ink); font-weight: 800; }
-.danger-row .s-label { color: var(--red-dk); }
-.danger-row .setting-icon { color: var(--red); }
+.danger-row .s-label { color: var(--danger); }
+.danger-row .setting-icon { color: var(--danger); }
 
 /* ====================================================
    CONTACTS
@@ -525,7 +532,7 @@ p  { line-height:1.55; }
 .fc-toast.show     { transform: translateX(-50%) translateY(0); }
 .fc-toast--default { background: var(--ink); color: #fff; }
 .fc-toast--success { background: var(--green); color: #fff; }
-.fc-toast--error   { background: var(--red); color: #fff; }
+.fc-toast--error   { background: var(--danger); color: #fff; }
 
 /* ====================================================
    UTILITIES
@@ -583,7 +590,7 @@ p  { line-height:1.55; }
   margin: 8px 0 6px;
   padding: 0 4px;
 }
-.today-side.theirs .day-num { color: var(--red); }
+.today-side.theirs .day-num { color: var(--green); }
 .today-time { font-size: 17px; font-weight: 900; white-space: nowrap; }
 .today-wd { font-size: 14px; font-weight: 700; color: var(--ink-3); }
 .today-hint { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-top: 6px; line-height: 1.35; }
@@ -608,14 +615,14 @@ p  { line-height:1.55; }
   width: 100%;
   min-height: 72px;
   border: none; border-radius: 10px;
-  background: var(--red); color: #fff;
+  background: var(--lamp); color: var(--green);
   font-family: var(--font); font-size: 24px; font-weight: 1000; letter-spacing: -.01em;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0,0,0,.18);
   transition: background var(--transition), transform .12s var(--ease), box-shadow var(--transition);
 }
-.checkin-btn:hover { background: var(--red-dk); }
+.checkin-btn:hover { background: var(--lamp-dk); }
 .checkin-btn:active { transform: translateY(2px); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 .checkin-btn .cb-icon { display: flex; }
 .checkin-btn:not(.done) .cb-icon svg { fill: currentColor; stroke: none; }
@@ -659,14 +666,14 @@ p  { line-height:1.55; }
 .month-head .count { font-size: 14px; font-weight: 700; color: var(--ink-3); }
 .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; }
 .month-grid .wd { font-size: 12px; font-weight: 900; color: var(--ink-3); padding-bottom: 4px; }
-.month-grid .wd.fri { color: var(--red); }
+.month-grid .wd.fri { color: var(--red-dk); }
 .mday {
   position: relative;
   height: 40px;
   display: flex; align-items: center; justify-content: center;
   font-size: 16px; font-weight: 800; color: var(--ink);
 }
-.mday.fri { color: var(--red); }
+.mday.fri { color: var(--red-dk); }
 .mday.future { color: #B5B3AD; }
 .mday.sent::after,
 .mday.pending::after,
@@ -680,7 +687,7 @@ p  { line-height:1.55; }
 }
 .mday.sent::after    { border: 2.5px solid var(--ink); border-radius: 48% 52% 50% 46%; }
 .mday.pending::after { border: 2.5px dashed var(--ink); }
-.mday.today          { color: var(--red); font-weight: 1000; }
+.mday.today          { color: var(--red-dk); font-weight: 1000; }
 .mday.today::after   { border: 2px solid var(--red); border-radius: 4px; transform: translate(-50%, -50%); }
 .mday.today.sent::after { border: 3px solid var(--red); border-radius: 48% 52% 50% 46%; transform: translate(-50%, -50%) rotate(-8deg); }
 .month-key { display: flex; gap: 16px; padding: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-3); flex-wrap: wrap; }
@@ -730,3 +737,27 @@ textarea.msg-preview { resize: vertical; min-height: 88px; display: block; }
 .month-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .month-nav .btn { min-height: 44px; }
 .month-nav .btn:disabled { opacity: .35; cursor: default; }
+
+/* ====================================================
+   OPENING SPLASH (index.html, once per session)
+   ==================================================== */
+.splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--green); color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  pointer-events: none;
+  transition: opacity .35s var(--ease);
+}
+.splash.out { opacity: 0; }
+.splash-name { font-size: 34px; font-weight: 1000; letter-spacing: -.01em; }
+.splash-tag  { font-size: 16px; font-weight: 700; color: rgba(255,255,255,.78); }
+.splash-mark .sp-f   { animation: spRise .6s var(--ease) both; }
+.splash-mark .sp-dot { animation: spDot .45s .45s cubic-bezier(.34,1.56,.64,1) both; transform-box: fill-box; transform-origin: center; }
+.splash-name, .splash-tag { animation: spRise .6s .2s var(--ease) both; }
+@keyframes spRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes spDot  { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .splash-mark .sp-f, .splash-mark .sp-dot, .splash-name, .splash-tag { animation: none; }
+}
+.brand-title { display: flex; align-items: center; gap: 8px; }
+.brand-mark { flex-shrink: 0; }
