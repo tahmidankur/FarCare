@@ -9,8 +9,9 @@ All styles live in `src/styles.css`. Pages have no inline `<style>` blocks.
 The mark is a bold, rounded **F** with a marigold dot for today: FarCare, full stop, you're okay.
 
 - Master: `brand/farcare-mark.svg` (indigo F, marigold dot, transparent).
-- App icon: `icons/icon.svg`, plus PNGs at 192 and 512, maskable versions, `apple-touch-icon.png` and `favicon.ico`.
-  - All rendered from `icons/icon.svg` and `brand/icon-maskable.svg`.
+- App icon: `public/icons/icon-v2.svg`, plus PNGs at 192 and 512, maskable versions, `apple-touch-icon-v2.png` and `favicon-v2.ico`.
+  - The `-v2` in the names makes installed apps and old caches fetch the new logo. Bump it whenever the icon artwork changes.
+  - All rendered from `public/icons/icon-v2.svg` and `brand/icon-maskable.svg`.
 - On indigo the F is white. The dot is always marigold `#F2A33A`.
 - Keep clear space of at least the dot's diameter around the mark. Don't recolour the dot or separate it from the F.
 

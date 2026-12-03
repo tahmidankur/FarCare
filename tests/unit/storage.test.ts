@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi } from 'vitest';
-import { createStore, IdbBackend, LEGACY_KEYS, LocalStorageBackend, type Backend } from '../../src/storage';
+import { createStore, IdbBackend, JOURNAL_KEY, LEGACY_KEYS, LocalStorageBackend, type Backend } from '../../src/storage';
 
 /** A plain in-memory stand-in for window.localStorage */
 function fakeLocalStorage(seed: Record<string, unknown> = {}) {
@@ -192,5 +192,48 @@ describe('profile defaults', () => {
   it('defaults your timezone to the device, not Toronto', async () => {
     const { store } = await idbStore();
     expect(store.getUser().myTimezone).toBe('America/Vancouver');
+  });
+});
+
+describe('changes made just before the app closes', () => {
+  it('are kept in the journal until the database has them, then the journal is cleared', async () => {
+    const { ls, map } = fakeLocalStorage();
+    const store = createStore(new IdbBackend(ls, dbName()), undefined, ls);
+    await store.init();
+    store.addContact(mom);
+    expect(JSON.parse(map.get(JOURNAL_KEY)!).contacts).toHaveLength(1);
+    await store.flush();
+    expect(map.has(JOURNAL_KEY)).toBe(false);
+  });
+
+  it('are replayed on the next start if the database save never finished', async () => {
+    const name = dbName();
+    const { ls, map } = fakeLocalStorage();
+    // First visit: onboarding has run, then the page closes before IndexedDB saves
+    const first = createStore(new IdbBackend(ls, name), undefined, ls);
+    await first.init();
+    const never = new Promise<void>(() => {});
+    const closing: Backend = {
+      kind: 'indexeddb', load: async () => ({ user: null, contacts: [], history: [], settings: null, templates: null, onboarded: false }),
+      putKv: () => never, putContacts: () => never, putHistory: () => never,
+      deleteHistory: () => never, replaceHistory: () => never, clearAll: () => never,
+    };
+    const lost = createStore(closing, undefined, ls);
+    await lost.init();
+    lost.setUser({ name: 'Rina' });
+    lost.addContact(mom);
+    lost.setOnboarded();
+
+    const next = createStore(new IdbBackend(ls, name), undefined, ls);
+    await next.init();
+    expect(next.getUser().name).toBe('Rina');
+    expect(next.getContacts()).toHaveLength(1);
+    expect(next.isOnboarded()).toBe(true);
+    expect(map.has(JOURNAL_KEY)).toBe(false);
+
+    // ...and it is now in the database itself
+    const later = createStore(new IdbBackend(null, name));
+    await later.init();
+    expect(later.getContacts()).toHaveLength(1);
   });
 });

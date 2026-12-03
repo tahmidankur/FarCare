@@ -433,7 +433,7 @@ function showReminder(): void {
   const title = 'FarCare';
   const options: NotificationOptions = {
     body: `Hey ${user.name || 'there'}! Time to check in with your family.`,
-    icon: '/icons/icon-192.png',
+    icon: '/icons/icon-192-v2.png',
     tag: 'farcare-reminder',
   };
   // Android only shows notifications through the service worker

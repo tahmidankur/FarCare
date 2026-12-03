@@ -6,6 +6,11 @@
    simple. Every write updates memory at once and is queued to
    the database in order. If a save fails the user is told.
 
+   IndexedDB saves finish after the page may already be gone
+   (closing the app right after a change). So every change is
+   also written at once to a small journal in localStorage, and
+   the next start replays it if the database save never landed.
+
    On first start after the update, data saved by older
    versions in localStorage is copied in once. The old copy is
    left where it is, untouched.
@@ -23,6 +28,9 @@ export const LEGACY_KEYS = {
   TEMPLATES: 'farcare_templates',
   ONBOARDED: 'farcare_onboarded',
 } as const;
+
+/** Latest state, kept until IndexedDB has saved it */
+export const JOURNAL_KEY = 'farcare_unsaved';
 
 interface Snapshot {
   user: Partial<User> | null;
@@ -195,26 +203,77 @@ export class LocalStorageBackend implements Backend {
 
 const uid = (prefix: string) => prefix + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
-export function createStore(backend: Backend, onSaveError: (err: unknown) => void = () => {}) {
+export function createStore(
+  backend: Backend,
+  onSaveError: (err: unknown) => void = () => {},
+  journal: Storage | null = null,
+) {
   let state: Snapshot = { user: null, contacts: [], history: [], settings: null, templates: null, onboarded: false };
   let queue: Promise<void> = Promise.resolve();
+  let pending = 0;
+  let failed = false;
   const listeners = new Set<() => void>();
+
+  function writeJournal() {
+    if (!journal) return;
+    try { journal.setItem(JOURNAL_KEY, JSON.stringify(state)); } catch { /* full or blocked: the database save still runs */ }
+  }
 
   // Saves run one after another, in the order they were made
   function save(task: () => Promise<void>): true {
+    writeJournal();
+    pending++;
     queue = queue.then(task).catch(err => {
+      failed = true;
       console.error('FarCare could not save', err);
       onSaveError(err);
+    }).finally(() => {
+      // Everything is in the database now, so the journal can go.
+      // After a failure it stays, and the next start tries again.
+      if (--pending === 0 && !failed && journal) {
+        try { journal.removeItem(JOURNAL_KEY); } catch { /* ignore */ }
+      }
     });
     listeners.forEach(fn => fn());
     return true;
+  }
+
+  /** Changes made just before the page closed, not yet in the database */
+  function readJournal(): Snapshot | null {
+    if (!journal) return null;
+    try {
+      const raw = journal.getItem(JOURNAL_KEY);
+      if (!raw) return null;
+      const j = JSON.parse(raw);
+      if (!j || typeof j !== 'object' || !Array.isArray(j.contacts) || !Array.isArray(j.history)) return null;
+      return {
+        user: j.user ?? null, contacts: j.contacts, history: j.history,
+        settings: j.settings ?? null, templates: j.templates ?? null, onboarded: j.onboarded === true,
+      };
+    } catch { return null; }
   }
 
   const store = {
     get backendKind() { return backend.kind; },
 
     /** Load everything into memory. Call once before using the store. */
-    async init() { state = await backend.load(); },
+    async init() {
+      state = await backend.load();
+      const unsaved = readJournal();
+      if (unsaved) {
+        state = unsaved;
+        const all = state;
+        save(async () => {
+          await backend.putKv('user', all.user);
+          await backend.putKv('settings', all.settings);
+          await backend.putKv('templates', all.templates);
+          await backend.putKv('onboarded', all.onboarded);
+          await backend.putContacts(all.contacts);
+          await backend.replaceHistory(all.history);
+        });
+        await queue;
+      }
+    },
 
     /** Resolves when every queued save has finished */
     flush(): Promise<void> { return queue; },
@@ -376,7 +435,7 @@ export async function openStore(onSaveError?: (err: unknown) => void): Promise<S
   const ls = (() => { try { return window.localStorage; } catch { return null; } })();
   if (typeof indexedDB !== 'undefined') {
     try {
-      const s = createStore(new IdbBackend(ls), onSaveError);
+      const s = createStore(new IdbBackend(ls), onSaveError, ls);
       await s.init();
       return s;
     } catch (err) {

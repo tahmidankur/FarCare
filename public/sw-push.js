@@ -5,8 +5,8 @@ self.addEventListener('push', (e) => {
   e.waitUntil(
     self.registration.showNotification(data.title || 'FarCare Reminder', {
       body: data.body || "Don't forget to check in with your family today!",
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      icon: '/icons/icon-192-v2.png',
+      badge: '/icons/icon-192-v2.png',
       tag: 'farcare-reminder',
       renotify: true,
       vibrate: [200, 100, 200],
