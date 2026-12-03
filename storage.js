@@ -382,6 +382,61 @@ function resumePendingCheckin(onDone) {
   if (pending) askDidItSend(pending, onDone);
 }
 
+/* =========================================================
+   Wall calendar pieces (Home and History)
+   ========================================================= */
+
+// The hand-drawn red ring that circles today's date once a check-in is sent
+function markerRing(draw = false) {
+  return `<svg class="marker-ring${draw ? ' draw' : ''}" viewBox="0 0 120 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M62 8 C 96 6, 116 26, 112 52 C 108 80, 78 94, 52 92 C 24 90, 6 72, 8 48 C 10 24, 32 9, 66 11"/>
+  </svg>`;
+}
+
+// One month as a calendar grid. Each day with a sent check-in gets a ring,
+// a check-in still waiting on "Did it send?" a dashed ring.
+// Weeks start on Sunday; Friday is printed red, as on a Bangladeshi wall calendar.
+function monthGridHtml(history, tz, { year, month, now = Date.now() } = {}) {
+  const todayKey = FarCore.dateKey(now, tz);
+  const [ty, tm] = todayKey.split('-').map(Number);
+  const y = year || ty;
+  const m = month || tm;
+  const sent = new Set(), pending = new Set();
+  for (const h of history) {
+    const k = FarCore.dateKey(h.timestamp, tz);
+    (h.status === 'pending' ? pending : sent).add(k);
+  }
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const days  = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lead  = first.getUTCDay();
+  const title = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const pad = n => String(n).padStart(2, '0');
+
+  let sentCount = 0;
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<div class="mday" aria-hidden="true"></div>');
+  for (let d = 1; d <= days; d++) {
+    const key = `${y}-${pad(m)}-${pad(d)}`;
+    const cls = ['mday'];
+    const dow = (lead + d - 1) % 7;
+    if (dow === 5) cls.push('fri');
+    if (key > todayKey) cls.push('future');
+    if (key === todayKey) cls.push('today');
+    let label = '';
+    if (sent.has(key)) { cls.push('sent'); label = ', checked in'; sentCount++; }
+    else if (pending.has(key)) { cls.push('pending'); label = ', waiting to confirm'; }
+    if (key === todayKey) label += ', today';
+    cells.push(`<div class="${cls.join(' ')}" role="gridcell" aria-label="${d}${label}">${d}</div>`);
+  }
+  const wd = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+    .map((l, i) => `<div class="wd${i === 5 ? ' fri' : ''}" aria-hidden="true">${l}</div>`).join('');
+  return `
+    <div class="month-head"><span>${escapeHtml(title)}</span>
+      <span class="count">${sentCount} day${sentCount === 1 ? '' : 's'} checked in</span></div>
+    <div class="month-grid" role="grid" aria-label="${escapeHtml(title)}">${wd}${cells.join('')}</div>
+    <div class="month-key"><span><i class="k-sent"></i>Sent</span><span><i class="k-pending"></i>Waiting</span><span><i class="k-today"></i>Today</span></div>`;
+}
+
 // Set the active nav item based on current page filename
 function initNav() {
   const page = location.pathname.split('/').pop() || 'index.html';

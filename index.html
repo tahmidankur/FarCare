@@ -3,159 +3,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>FarCare — Home</title>
+  <title>FarCare — Today</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <meta name="theme-color" content="#2A6E8C">
+  <link rel="icon" href="icons/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#1F2A5C">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FarCare">
   <meta name="description" content="Quick I'm-okay check-ins for loved ones far away.">
   <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <style>
-    /* ---- Contact selector tabs ---- */
-    .contact-tabs { display:flex; gap:7px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; margin-bottom:14px; }
-    .contact-tabs::-webkit-scrollbar { display:none; }
-    .contact-tab {
-      display:flex; align-items:center; gap:7px;
-      padding:7px 12px; border-radius:100px;
-      border:2px solid var(--border); background:transparent;
-      font-family:var(--font); font-size:13px; font-weight:700;
-      color:var(--text-2); cursor:pointer; white-space:nowrap;
-      transition:all var(--transition); flex-shrink:0;
-    }
-    .contact-tab:hover  { border-color:var(--primary); color:var(--primary); }
-    .contact-tab.active { border-color:var(--primary); background:var(--primary-lt); color:var(--primary); }
-    .contact-tab .ct-dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
-
-    /* ---- Last check-in ---- */
-    .lci-row { display:flex; align-items:center; gap:12px; }
-    .lci-info { flex:1; min-width:0; }
-    .lci-name { font-size:15px; font-weight:700; }
-    .lci-msg  { font-size:13px; color:var(--text-2); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .lci-time { font-size:12px; color:var(--text-3); font-weight:600; margin-left:auto; flex-shrink:0; }
-
-    /* ---- Checkin confirmation sheet items ---- */
-    .confirm-contact { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1.5px solid var(--border); margin-bottom:16px; }
-    .confirm-contact .cc-info h3 { font-size:16px; }
-    .confirm-contact .cc-info p  { font-size:13px; color:var(--text-2); font-weight:600; }
-    .msg-preview {
-      background:var(--surface-2); border-radius:12px; padding:13px 15px;
-      font-size:14px; color:var(--text); font-weight:600; line-height:1.5;
-      margin-bottom:14px; cursor:pointer; border:2px solid transparent;
-      transition:border-color var(--transition);
-    }
-    .msg-preview:hover, .msg-preview:focus { border-color:var(--primary); outline:none; }
-    textarea.msg-preview { width:100%; resize:vertical; min-height:72px; font-family:var(--font); cursor:text; display:block; }
-    .fam-hint { font-size:12px; color:var(--text-3); font-weight:600; margin-top:3px; }
-    .ob-restore { display:block; margin:14px auto 0; background:none; border:none; font-family:var(--font); font-size:13px; font-weight:700; color:var(--primary); cursor:pointer; text-decoration:underline; }
-    .msg-preview-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--text-3); margin-bottom:8px; }
-    .method-row { display:flex; gap:8px; margin-bottom:20px; }
-    .meth-btn {
-      flex:1; padding:9px 6px; border-radius:var(--radius-sm);
-      border:2px solid var(--border); background:transparent; cursor:pointer;
-      font-family:var(--font); font-size:12px; font-weight:700; color:var(--text-2);
-      display:flex; flex-direction:column; align-items:center; gap:3px;
-      transition:all var(--transition);
-    }
-    .meth-btn:hover  { border-color:var(--primary); color:var(--primary); }
-    .meth-btn.active { border-color:var(--primary); background:var(--primary-lt); color:var(--primary); }
-    .meth-btn .mi { display:flex; }
-  </style>
 </head>
 <body>
+<!-- Opening splash: shown once per app session, then fades. -->
+<div id="splash" class="splash" aria-hidden="true">
+  <svg class="splash-mark" viewBox="0 0 256 256" width="112" height="112">
+    <g transform="translate(-12 -4)">
+      <path class="sp-f" fill="#FFFFFF" d="M60 222V58a20 20 0 0 1 20-20h120a20 20 0 0 1 0 40H100v40h68a20 20 0 0 1 0 40h-68v64a20 20 0 0 1-40 0Z"/>
+      <circle class="sp-dot" fill="#F2A33A" cx="186" cy="202" r="24"/>
+    </g>
+  </svg>
+  <div class="splash-name">FarCare</div>
+  <div class="splash-tag">Tell home you’re okay</div>
+</div>
+<script>
+(function () {
+  var s = document.getElementById('splash');
+  try {
+    if (sessionStorage.getItem('fc-splash')) { s.remove(); return; }
+    sessionStorage.setItem('fc-splash', '1');
+  } catch (e) { /* private mode: just show it */ }
+  var quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(function () {
+    s.classList.add('out');
+    setTimeout(function () { s.remove(); }, 400);
+  }, quick ? 500 : 1300);
+})();
+</script>
 <div class="app">
 
-  <!-- ===== PAGE HEADER ===== -->
-  <header class="page-header page">
+  <!-- ===== MASTHEAD ===== -->
+  <header class="page-header">
     <div class="title-block">
-      <h1>FarCare</h1>
-      <div class="subtitle" id="hdr-date">Loading…</div>
+      <h1 class="brand-title"><svg class="brand-mark" viewBox="0 0 256 256" width="30" height="30" aria-hidden="true"><g transform="translate(-12 -4)"><path fill="#FFFFFF" d="M60 222V58a20 20 0 0 1 20-20h120a20 20 0 0 1 0 40H100v40h68a20 20 0 0 1 0 40h-68v64a20 20 0 0 1-40 0Z"/><circle fill="#F2A33A" cx="186" cy="202" r="24"/></g></svg>FarCare</h1>
+      <div class="subtitle" id="hdr-date">Hello</div>
     </div>
     <div id="streak-area"></div>
   </header>
 
-  <!-- ===== TIMEZONE CARD ===== -->
-  <div class="card">
-    <div class="tz-row">
-      <div class="tz-item left">
-        <div class="tz-name">You</div>
-        <div class="tz-time" id="my-time">--:--</div>
-        <div class="tz-date" id="my-date">--</div>
-      </div>
-      <div class="tz-arrow">→</div>
-      <div class="tz-item right">
-        <div class="tz-name" id="family-tz-label">Family</div>
-        <div class="tz-time" id="fam-time">--:--</div>
-        <div class="tz-date" id="fam-date">--</div>
-      </div>
-    </div>
-    <div class="fam-hint" id="fam-hint" style="text-align:center"></div>
+  <!-- ===== WHO TO CHECK IN WITH (shows when more than one) ===== -->
+  <div id="contact-tabs-wrap" style="display:none">
+    <div class="contact-tabs" id="contact-tabs" role="group" aria-label="Who to check in with"></div>
   </div>
 
-  <!-- ===== MISSED BANNER ===== -->
-  <div id="missed-banner" class="missed-banner" style="display:none">
+  <!-- ===== TODAY: your date and theirs ===== -->
+  <section class="today-tile" aria-label="Today, for you and your family">
+    <div class="today-side mine">
+      <div class="today-who">You <span class="city" id="my-city"></span></div>
+      <div class="day-num" id="my-day">&nbsp;</div>
+      <div class="today-time" id="my-time">--:--</div>
+      <div class="today-wd" id="my-date">&nbsp;</div>
+    </div>
+    <div class="today-side theirs">
+      <div class="today-who"><span id="family-tz-label">Family</span> <span class="city" id="fam-city"></span></div>
+      <div class="day-num" id="fam-day">&nbsp;</div>
+      <div class="today-time" id="fam-time">--:--</div>
+      <div class="today-wd" id="fam-date">&nbsp;</div>
+      <div class="today-hint" id="fam-hint"></div>
+    </div>
+  </section>
+
+  <!-- ===== MISSED NOTE ===== -->
+  <div id="missed-banner" class="missed-banner" style="display:none" role="status">
     <div class="mb-icon" data-icon="clock" data-size="20"></div>
     <div class="mb-text">
-      <span class="mb-bold" id="missed-title">Time for a check-in!</span>
-      <span id="missed-sub">It's been a while since your last update.</span>
+      <span class="mb-bold" id="missed-title">Time for a check-in</span>
+      <span id="missed-sub">Your family will be glad to hear from you.</span>
     </div>
   </div>
 
-  <!-- ===== CHECK-IN CARD ===== -->
-  <div class="card">
-    <div class="card-label">Quick Check-In</div>
-
-    <!-- contact selector (shows when >1 contact) -->
-    <div id="contact-tabs-wrap" style="display:none">
-      <div class="contact-tabs" id="contact-tabs"></div>
-    </div>
-
-    <!-- big button -->
-    <div class="checkin-wrap">
-      <button class="checkin-btn" id="checkin-btn" onclick="openCheckinSheet()">
-        <span class="cb-icon" data-icon="heart" data-size="38"></span>
-        <span class="cb-text">I'm&nbsp;Okay</span>
-      </button>
-    </div>
-
-    <!-- template chips -->
-    <div class="chips-scroll" id="tpl-chips"></div>
+  <!-- ===== THE ONE BUTTON ===== -->
+  <div class="checkin-wrap">
+    <button class="checkin-btn" id="checkin-btn" onclick="openCheckinSheet()">
+      <span class="cb-icon" id="cb-icon" data-icon="heart" data-size="26"></span>
+      <span class="cb-text" id="cb-text">I'm okay</span>
+    </button>
   </div>
+  <p class="send-to" id="send-to"></p>
+
+  <!-- ===== QUICK MESSAGES ===== -->
+  <div class="quick-label" id="quick-label">Or start from a message</div>
+  <div class="chips-scroll" id="tpl-chips"></div>
+
+  <!-- ===== THIS MONTH ===== -->
+  <section class="month" id="home-month" aria-label="This month"></section>
 
   <!-- ===== LAST CHECK-IN ===== -->
   <div id="last-card" class="card" style="display:none">
-    <div class="card-label">Last Check-In</div>
+    <div class="card-label">Last check-in</div>
     <div id="last-content"></div>
   </div>
 
   <!-- ===== BOTTOM NAV ===== -->
   <nav class="bottom-nav">
-    <a href="index.html" class="nav-item" aria-label="Home">
+    <a href="index.html" class="nav-item" aria-label="Today">
       <span class="nav-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/>
         </svg>
       </span>
-      <span class="nav-label">Home</span>
+      <span class="nav-label">Today</span>
     </a>
-    <a href="contacts.html" class="nav-item" aria-label="Contacts">
+    <a href="contacts.html" class="nav-item" aria-label="People">
       <span class="nav-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
       </span>
-      <span class="nav-label">Contacts</span>
+      <span class="nav-label">People</span>
     </a>
-    <a href="history.html" class="nav-item" aria-label="History">
+    <a href="history.html" class="nav-item" aria-label="Calendar">
       <span class="nav-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
         </svg>
       </span>
-      <span class="nav-label">History</span>
+      <span class="nav-label">Calendar</span>
     </a>
     <a href="settings.html" class="nav-item" aria-label="Settings">
       <span class="nav-icon">
@@ -188,7 +163,7 @@
       <div style="text-align:center; margin-bottom:20px">
         <div class="big-icon" data-icon="heart" data-size="30"></div>
         <h2>Welcome to FarCare</h2>
-        <p class="sheet-sub" style="margin-top:6px">Stay connected with the people who love you, no matter the distance.</p>
+        <p class="sheet-sub" style="margin-top:6px">Let your family know you’re okay in one tap. Two quick questions and you’re ready.</p>
       </div>
       <div class="form-group">
         <label class="form-label" for="ob-name">Your first name</label>
@@ -205,8 +180,8 @@
 
     <!-- Step 2: First contact -->
     <div class="step" id="ob-step-1">
-      <h2>Add Your First Contact</h2>
-      <p class="sheet-sub">Who do you want to check in with most?</p>
+      <h2>Who worries about you most?</h2>
+      <p class="sheet-sub">We’ll open WhatsApp or email with a ready message for them. You can add more people later.</p>
       <div class="form-group">
         <label class="form-label" for="ob-cname">Their name</label>
         <input class="form-input" id="ob-cname" type="text" placeholder="e.g. Ammu" autocomplete="name">
@@ -250,8 +225,8 @@
       <div style="text-align:center; padding:16px 0 24px">
         <div class="big-icon big-icon--safe" data-icon="check" data-size="30"></div>
         <h2 style="margin-bottom:8px">You're all set!</h2>
-        <p style="font-size:14px; color:var(--text-2); line-height:1.55">
-          Tap the big blue button any time to send a quick<br>
+        <p style="font-size:14px; color:var(--ink-2); line-height:1.55; font-size:16px">
+          Tap the big red button any time to send a quick<br>
           <strong>"I'm okay"</strong> to your loved ones.
         </p>
       </div>
@@ -328,9 +303,6 @@ let obContact        = null;  // first contact, saved when onboarding finishes
 window.addEventListener('DOMContentLoaded', () => {
   initNav();
 
-  // Header date
-  document.getElementById('hdr-date').textContent =
-    new Date().toLocaleDateString('en-CA', { weekday:'long', month:'long', day:'numeric' });
 
   if (!Storage.isOnboarded()) {
     // populate onboarding timezone selects (yours defaults to this device's)
@@ -340,7 +312,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openSheet('onboarding-overlay');
   } else {
     renderDashboard();
-    resumePendingCheckin(renderDashboard);
+    resumePendingCheckin(() => { drawRingNext = true; renderDashboard(); });
   }
 });
 
@@ -444,53 +416,66 @@ function finishOnboarding() {
 /* =====================================================
    DASHBOARD RENDER
    ===================================================== */
+let drawRingNext = false;   // set right after a confirmed send, so the ring animates once
+
+function greeting(tz) {
+  const h = FarCore.hourIn(tz);
+  return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+
 function renderDashboard() {
   const user     = Storage.getUser();
   const contacts = Storage.getContacts();
   const history  = Storage.getSentHistory();
   const templates= Storage.getTemplates();
+  const tz       = Storage.tz();
 
-  // ---- Streak ----
+  // ---- Masthead ----
+  document.getElementById('hdr-date').textContent =
+    greeting(tz) + (user.name ? ', ' + user.name : '');
   const streak = Storage.getStreak();
-  const streakArea = document.getElementById('streak-area');
-  streakArea.innerHTML = streak > 0
-    ? `<div class="streak-pill">${icon('flame', 14)} ${streak} day${streak!==1?'s':''}</div>`
+  document.getElementById('streak-area').innerHTML = streak > 0
+    ? `<div class="streak-pill" title="Days in a row">${icon('flame', 16)} ${streak} day${streak !== 1 ? 's' : ''}</div>`
     : '';
 
-  // ---- Missed banner ----
+  // ---- Missed note ----
   const days = Storage.getDaysSinceLast();
   const banner = document.getElementById('missed-banner');
   banner.style.display = 'none';
-  const settings = Storage.getSettings();
-  if (FarCore.shouldShowMissedBanner(days, Storage.tz(), settings.reminderTime)) {
+  if (FarCore.shouldShowMissedBanner(days, tz, Storage.getSettings().reminderTime)) {
     banner.style.display = 'flex';
-    document.getElementById('missed-title').textContent = days === 1 ? 'You haven\'t checked in today' : `${days} days since your last check-in`;
-    document.getElementById('missed-sub').textContent   = 'Your family will be glad to hear from you.';
+    document.getElementById('missed-title').textContent = days === 1
+      ? "You haven't checked in today" : `It's been ${days} days`;
+    document.getElementById('missed-sub').textContent = 'Your family will be glad to hear from you.';
   }
 
-  // ---- Default active contact ----
+  // ---- Who to check in with ----
   if (!contacts.some(c => c.id === activeContactId)) activeContactId = null;
-  if (contacts.length > 0 && !activeContactId) {
-    activeContactId = contacts[0].id;
-  }
-
-  // ---- Contact tabs ----
+  if (contacts.length > 0 && !activeContactId) activeContactId = contacts[0].id;
   const tabsWrap = document.getElementById('contact-tabs-wrap');
-  if (contacts.length > 1) {
-    tabsWrap.style.display = '';
-    renderContactTabs(contacts);
-  }
+  tabsWrap.style.display = contacts.length > 1 ? '' : 'none';
+  if (contacts.length > 1) renderContactTabs(contacts);
 
-  // ---- No contacts ----
+  // ---- The button: says what happens, and changes once you've checked in today ----
+  const btn = document.getElementById('checkin-btn');
+  const checkedToday = days === 0;
+  btn.classList.toggle('done', checkedToday);
+  document.getElementById('cb-text').textContent = checkedToday ? 'Send another check-in' : "I'm okay";
+  document.getElementById('cb-icon').innerHTML = icon(checkedToday ? 'check' : 'heart', 26);
   if (contacts.length === 0) {
-    document.getElementById('checkin-btn').onclick = () => {
-      showToast('Add a contact first', 'default');
-      setTimeout(() => { window.location = 'contacts.html'; }, 1000);
-    };
+    btn.onclick = () => { window.location = 'contacts.html'; };
+    document.getElementById('cb-text').textContent = 'Add someone to check in with';
   }
+  renderSendTo();
 
-  // ---- Template chips ----
-  renderTplChips(templates);
+  // ---- Quick messages ----
+  const showChips = contacts.length > 0;
+  document.getElementById('quick-label').style.display = showChips ? '' : 'none';
+  document.getElementById('tpl-chips').style.display = showChips ? '' : 'none';
+  if (showChips) renderTplChips(templates);
+
+  // ---- This month ----
+  document.getElementById('home-month').innerHTML = monthGridHtml(Storage.getHistory(), tz);
 
   // ---- Last check-in ----
   if (history.length) {
@@ -498,7 +483,7 @@ function renderDashboard() {
     document.getElementById('last-card').style.display = '';
     document.getElementById('last-content').innerHTML = `
       <div class="lci-row">
-        <div class="avatar avatar-md ${avatarColor(last.contactName)}">${initials(last.contactName)}</div>
+        <div class="avatar avatar-md ${avatarColor(last.contactName)}">${escapeHtml(initials(last.contactName))}</div>
         <div class="lci-info">
           <div class="lci-name">${escapeHtml(last.contactName)}</div>
           <div class="lci-msg">${escapeHtml(last.message)}</div>
@@ -507,8 +492,17 @@ function renderDashboard() {
       </div>`;
   }
 
-  // ---- Clocks (show the selected contact's time) ----
+  // ---- Today tile and clocks ----
   updateFamilyClock();
+  drawRingNext = false;
+}
+
+function renderSendTo() {
+  const contact = Storage.getContact(activeContactId);
+  const el = document.getElementById('send-to');
+  if (!contact) { el.textContent = 'FarCare opens WhatsApp or email with your message ready.'; return; }
+  const via = contact.preferredMethod === 'email' ? 'email' : 'WhatsApp';
+  el.innerHTML = `Sends to <b>${escapeHtml(contact.name)}</b> by ${via}. You tap Send there.`;
 }
 
 function updateFamilyClock() {
@@ -525,7 +519,7 @@ function renderContactTabs(contacts) {
     <button class="contact-tab ${c.id === activeContactId ? 'active' : ''}"
             data-id="${escapeHtml(c.id)}" aria-pressed="${c.id === activeContactId}"
             onclick="setActiveContact(this.dataset.id)">
-      <span class="ct-dot"></span>${escapeHtml(c.name)}
+      <span class="ct-dot ${avatarColor(c.name)}" aria-hidden="true">${escapeHtml(initials(c.name))}</span>${escapeHtml(c.name)}
     </button>`).join('');
 }
 
@@ -536,35 +530,46 @@ function setActiveContact(id) {
     t.classList.toggle('active', isActive);
     t.setAttribute('aria-pressed', isActive);
   });
+  renderSendTo();
   updateFamilyClock();
 }
 
 function renderTplChips(templates) {
   const wrap = document.getElementById('tpl-chips');
-  // show first 4 templates as chips, plus a "more" chip
   const shown = templates.slice(0, 4);
   wrap.innerHTML = shown.map(t => `
     <button class="chip" data-id="${escapeHtml(t.id)}" onclick="openTplCheckin(this.dataset.id)">${escapeHtml(shortText(t.text, 28))}</button>
-  `).join('') + `<button class="chip" onclick="openAllTpls()">More&nbsp;↓</button>`;
+  `).join('') + `<button class="chip" onclick="openAllTpls()">All messages</button>`;
 }
 
 /* =====================================================
-   TIMEZONE CLOCKS
+   TODAY TILE: both dates, ticking every 10 seconds
    ===================================================== */
 function startClocks(myTz, famTz) {
   if (tzInterval) clearInterval(tzInterval);
+  const sentToday = Storage.getDaysSinceLast() === 0;
+  let lastMyDay = null;
   function tick() {
     const now = new Date();
-    const fmt = (tz) => ({
-      time: now.toLocaleTimeString('en-US', { timeZone:tz, hour:'numeric', minute:'2-digit' }),
-      date: now.toLocaleDateString('en-CA', { timeZone:tz, weekday:'short', month:'short', day:'numeric' }),
+    const part = (tz) => ({
+      day:  now.toLocaleDateString('en-US', { timeZone: tz, day: 'numeric' }),
+      time: now.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }),
+      date: now.toLocaleDateString('en-US', { timeZone: tz, weekday: 'long' }) + ' · ' +
+            now.toLocaleDateString('en-US', { timeZone: tz, month: 'long' }),
     });
-    const my  = fmt(myTz);
-    const fam = fmt(famTz);
+    const my = part(myTz), fam = part(famTz);
+    if (my.day !== lastMyDay) {
+      // Redraw the numeral (and its ring) only when the day changes
+      document.getElementById('my-day').innerHTML = escapeHtml(my.day) + (sentToday ? markerRing(drawRingNext) : '');
+      lastMyDay = my.day;
+    }
+    document.getElementById('fam-day').textContent  = fam.day;
     document.getElementById('my-time').textContent  = my.time;
-    document.getElementById('my-date').textContent  = my.date;
     document.getElementById('fam-time').textContent = fam.time;
+    document.getElementById('my-date').textContent  = my.date;
     document.getElementById('fam-date').textContent = fam.date;
+    document.getElementById('my-city').textContent  = '· ' + FarCore.tzCity(myTz);
+    document.getElementById('fam-city').textContent = '· ' + FarCore.tzCity(famTz);
     document.getElementById('fam-hint').textContent = FarCore.familyTimeHint(famTz);
   }
   tick();
@@ -668,7 +673,7 @@ function confirmCheckin() {
 
   // Opens WhatsApp or email, saves the check-in as pending, then asks "Did it send?"
   closeSheet('checkin-overlay');
-  sendCheckin(contact, msg, selectedMethod, renderDashboard);
+  sendCheckin(contact, msg, selectedMethod, () => { drawRingNext = true; renderDashboard(); });
 }
 
 /* ---- All-templates sheet ---- */
