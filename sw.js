@@ -3,7 +3,7 @@
    ========================================================= */
 
 // Bump this whenever CORE_ASSETS or their contents change
-const CACHE_NAME = 'farcare-v3';
+const CACHE_NAME = 'farcare-v4';
 
 // How long to wait for the network before using the cached page
 const NETWORK_TIMEOUT_MS = 3000;
