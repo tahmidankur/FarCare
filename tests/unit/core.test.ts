@@ -1,11 +1,10 @@
+// @ts-nocheck -- these tests feed core deliberately partial and malformed input
 import { describe, it, expect } from 'vitest';
-import { createRequire } from 'node:module';
-
-const FarCore = createRequire(import.meta.url)('../../core.js');
+import * as FarCore from '../../src/core';
 const VAN = 'America/Vancouver';
 
 // A moment given as wall-clock time in Vancouver
-const van = (iso, offset) => Date.parse(`${iso}${offset}`);
+const van = (iso: string, offset: string) => Date.parse(`${iso}${offset}`);
 
 describe('calendar days', () => {
   it('steps whole days across the spring DST change', () => {

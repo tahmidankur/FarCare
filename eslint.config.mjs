@@ -1,20 +1,23 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
-export default [
-  { ignores: ['node_modules/', 'test-results/', 'playwright-report/', '.lighthouseci/'] },
+export default tseslint.config(
+  { ignores: ['node_modules/', 'node_modules.nosync/', 'dist/', 'test-results/', 'playwright-report/', '.lighthouseci/', '.impeccable/'] },
   js.configs.recommended,
   {
-    files: ['core.js', 'storage.js', 'sw.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: { ...globals.browser, ...globals.serviceworker, FarCore: 'readonly', module: 'readonly' },
-    },
-    rules: {
-      // storage.js defines globals the pages use
-      'no-unused-vars': ['error', { vars: 'local', args: 'none', caughtErrors: 'none' }],
-      'no-redeclare': 'off',
-    },
+    files: ['src/**/*.ts', 'tests/**/*.ts', 'vite.config.ts'],
+    extends: [tseslint.configs.recommended],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    // Unit tests feed core deliberately partial and malformed input
+    files: ['tests/unit/core.test.ts'],
+    rules: { '@typescript-eslint/ban-ts-comment': 'off' },
+  },
+  {
+    files: ['public/sw-push.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker } },
   },
   {
     files: ['**/*.mjs'],
@@ -25,4 +28,4 @@ export default [
     files: ['tests/e2e/**'],
     languageOptions: { globals: { ...globals.browser } },
   },
-];
+);
